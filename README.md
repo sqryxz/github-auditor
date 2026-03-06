@@ -24,11 +24,19 @@ Set the following environment variables:
 # Required: GitHub API token (optional but recommended to avoid rate limits)
 export GITHUB_TOKEN=your_github_token_here
 
-# Required: LLM API key
+# Required: LLM API key (supports GLM/Z.ai, MiniMax, or OpenAI)
+# Priority: ZAI_API_KEY > GLM_API_KEY > MINIMAX_API_KEY > OPENAI_API_KEY
+export ZAI_API_KEY=your_zai_api_key_here
+# or
+export MINIMAX_API_KEY=your_minimax_api_key_here
+# or
 export OPENAI_API_KEY=your_openai_api_key_here
 
-# Optional: Custom LLM base URL (for alternative LLM providers like GLM, MiniMax)
+# Optional: Custom LLM base URL (only used with OPENAI_API_KEY)
 export LLM_BASE_URL=https://api.openai.com/v1
+
+# Optional: Custom model (only used with OPENAI_API_KEY)
+export OPENAI_MODEL=gpt-4o-mini
 ```
 
 ## Usage

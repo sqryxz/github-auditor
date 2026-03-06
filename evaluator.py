@@ -6,18 +6,40 @@ from openai import OpenAI
 from models import RepoStructure, FileContent, EvaluationResult
 
 
+def get_llm_client():
+    """Initialize LLM client (supports GLM/Z.ai, MiniMax)."""
+    api_key = os.environ.get("ZAI_API_KEY") or os.environ.get("GLM_API_KEY")
+    if api_key:
+        base_url = "https://api.z.ai/api/coding/paas/v4"
+        model = "glm-4.5"
+        client = OpenAI(api_key=api_key, base_url=base_url)
+        return client, model
+
+    # Fall back to MiniMax
+    api_key = os.environ.get("MINIMAX_API_KEY")
+    if api_key:
+        base_url = "https://api.minimax.chat/v1"
+        model = "abab6.5s-chat"
+        client = OpenAI(api_key=api_key, base_url=base_url)
+        return client, model
+
+    # Fall back to OpenAI if available
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if api_key:
+        base_url = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1")
+        model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+        client = OpenAI(api_key=api_key, base_url=base_url)
+        return client, model
+
+    raise ValueError("No LLM API key set (ZAI_API_KEY, GLM_API_KEY, MINIMAX_API_KEY, or OPENAI_API_KEY)")
+
+
 class LLMEvaluator:
     """Evaluates repository against task requirements using LLM."""
 
-    def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
-        """Initialize LLM evaluator with API key and optional base URL."""
-        self.api_key = api_key or os.getenv("OPENAI_API_KEY")
-        self.base_url = base_url or os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
-
-        if not self.api_key:
-            raise ValueError("LLM API key is required. Set OPENAI_API_KEY or pass api_key.")
-
-        self.client = OpenAI(api_key=self.api_key, base_url=self.base_url)
+    def __init__(self):
+        """Initialize LLM evaluator."""
+        self.client, self.model = get_llm_client()
 
     def evaluate(
         self,
@@ -31,7 +53,7 @@ class LLMEvaluator:
 
         # Call LLM
         response = self.client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=self.model,
             messages=[
                 {
                     "role": "system",
